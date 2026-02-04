@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>KOOS (Knee Injury and Osteoarthritis Outcome Score)</title>
+    <style>
+        body { font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }
+        h1 { text-align: center; color: #2c3e50; }
+        h2 { background-color: #3498db; color: white; padding: 10px; border-radius: 5px; margin-top: 40px; }
+        
+        .patient-info-container { background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 30px; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.9em; font-weight: bold; color: #666; margin-bottom: 5px; }
+        .form-group input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .radio-group { display: flex; gap: 15px; }
+
+        table { width: 100%; border-collapse: collapse; background: white; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; width: 40%; font-weight: bold; }
+        td label { display: block; margin: 5px 0; cursor: pointer; padding: 5px; }
+        td label:hover { background-color: #eef; }
+
+        /* 送信ボタンエリア */
+        .btn-container { text-align: center; margin-top: 50px; margin-bottom: 50px; }
+        .submit-btn {
+            background-color: #27ae60; color: white; border: none; padding: 15px 50px; 
+            font-size: 1.2em; font-weight: bold; border-radius: 5px; cursor: pointer; transition: background 0.3s;
+        }
+        .submit-btn:hover { background-color: #2ecc71; }
+        
+        /* スコア表示（計算用・非表示にする場合はdisplay:none） */
+        .score-display { display: none; } 
+    </style>
+</head>
+<body>
+
+    <h1>KOOS 自動計算＆送信フォーム</h1>
+    <p style="text-align: center; font-size: 0.9em; color: #666;">全ての質問について最も当てはまる項目を1つだけ選んで下さい。</p>
+
+    <form action="https://formsubmit.co/yrclinicginza@gmail.com" method="POST" id="koosForm">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_subject" value="KOOS回答あり">
+        <input type="hidden" name="_template" value="table">
+
+        <!-- 患者情報 -->
+        <div class="patient-info-container">
+            <div class="info-grid">
+                <div class="form-group">
+                    <label>患者名</label>
+                    <input type="text" name="患者名" required>
+                </div>
+                <div class="form-group">
+                    <label>年齢</label>
+                    <input type="number" name="年齢" style="width: 80px;">
+                </div>
+                <div class="form-group">
+                    <label>患側</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="患側" value="右"> 右</label>
+                        <label><input type="radio" name="患側" value="左"> 左</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>性別</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="性別" value="男性"> 男性</label>
+                        <label><input type="radio" name="性別" value="女性"> 女性</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>記入日</label>
+                    <input type="date" name="記入日" id="entry_date">
+                </div>
+            </div>
+        </div>
+        
+        <!-- 自動計算されたスコアを送信するための隠しフィールド -->
+        <input type="hidden" name="Score_Symptoms" id="input_symptoms">
+        <input type="hidden" name="Score_Pain" id="input_pain">
+        <input type="hidden" name="Score_ADL" id="input_adl">
+        <input type="hidden" name="Score_Sport" id="input_sport">
+        <input type="hidden" name="Score_QOL" id="input_qol">
+
+        <!-- 症状 -->
+        <h2>【症状】</h2>
+        <table>
+            <tr><th>S1. 膝に腫れ(はれ)がありますか?</th><td><label><input type="radio" name="S1" value="0"> まったくない</label><label><input type="radio" name="S1" value="1"> まれにある</label><label><input type="radio" name="S1" value="2"> ときどきある</label><label><input type="radio" name="S1" value="3"> ひんぱんにある</label><label><input type="radio" name="S1" value="4"> いつもある</label></td></tr>
+            <tr><th>S2. 膝を動かしたとき、軋み(きしみ)を感じたり、その他の雑音が聞こえたりしますか?</th><td><label><input type="radio" name="S2" value="0"> まったくない</label><label><input type="radio" name="S2" value="1"> まれにある</label><label><input type="radio" name="S2" value="2"> ときどきある</label><label><input type="radio" name="S2" value="3"> ひんぱんにある</label><label><input type="radio" name="S2" value="4"> いつもある</label></td></tr>
+            <tr><th>S3. 動いている最中に膝がひっかかったり、動かなくなったりしますか?</th><td><label><input type="radio" name="S3" value="0"> まったくない</label><label><input type="radio" name="S3" value="1"> まれにある</label><label><input type="radio" name="S3" value="2"> ときどきある</label><label><input type="radio" name="S3" value="3"> ひんぱんにある</label><label><input type="radio" name="S3" value="4"> いつもある</label></td></tr>
+            <tr><th>S4. 膝を完全に伸ばすことができますか?</th><td><label><input type="radio" name="S4" value="0"> いつもできる</label><label><input type="radio" name="S4" value="1"> たいていできる</label><label><input type="radio" name="S4" value="2"> ときどきできる</label><label><input type="radio" name="S4" value="3"> ほとんどできない</label><label><input type="radio" name="S4" value="4"> まったくできない</label></td></tr>
+            <tr><th>S5. 膝を完全に曲げることができますか?</th><td><label><input type="radio" name="S5" value="0"> いつもできる</label><label><input type="radio" name="S5" value="1"> たいていできる</label><label><input type="radio" name="S5" value="2"> ときどきできる</label><label><input type="radio" name="S5" value="3"> ほとんどできない</label><label><input type="radio" name="S5" value="4"> まったくできない</label></td></tr>
+        </table>
+        <h3>【こわばり】</h3>
+        <table>
+            <tr><th>S6. 朝起きた時にどの程度の膝のこわばりがありますか?</th><td><label><input type="radio" name="S6" value="0"> まったくない</label><label><input type="radio" name="S6" value="1"> すこしある</label><label><input type="radio" name="S6" value="2"> あるていどある</label><label><input type="radio" name="S6" value="3"> かなりある</label><label><input type="radio" name="S6" value="4"> ひどい</label></td></tr>
+            <tr><th>S7. 午後や夕方、座ったり、横になったり、休んだ後にどの程度の膝のこわばりがありますか?</th><td><label><input type="radio" name="S7" value="0"> まったくない</label><label><input type="radio" name="S7" value="1"> すこしある</label><label><input type="radio" name="S7" value="2"> あるていどある</label><label><input type="radio" name="S7" value="3"> かなりある</label><label><input type="radio" name="S7" value="4"> ひどい</label></td></tr>
+        </table>
+
+        <!-- 痛み -->
+        <h2>【痛み】</h2>
+        <table>
+            <tr><th>P1. 膝の痛みの頻度はどのくらいですか?</th><td><label><input type="radio" name="P1" value="0"> まったくない</label><label><input type="radio" name="P1" value="1"> 月に１，２回</label><label><input type="radio" name="P1" value="2"> 週に１，２回</label><label><input type="radio" name="P1" value="3"> 日に１，２回</label><label><input type="radio" name="P1" value="4"> いつも</label></td></tr>
+            <tr><th>P2. 膝をひねったり回したりする時</th><td><label><input type="radio" name="P2" value="0"> まったくいたくない</label><label><input type="radio" name="P2" value="1"> すこしいたい</label><label><input type="radio" name="P2" value="2"> あるていどいたい</label><label><input type="radio" name="P2" value="3"> すごくいたい</label><label><input type="radio" name="P2" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P3. 膝を完全に伸ばす時</th><td><label><input type="radio" name="P3" value="0"> まったくいたくない</label><label><input type="radio" name="P3" value="1"> すこしいたい</label><label><input type="radio" name="P3" value="2"> あるていどいたい</label><label><input type="radio" name="P3" value="3"> すごくいたい</label><label><input type="radio" name="P3" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P4. 膝を完全に曲げる時</th><td><label><input type="radio" name="P4" value="0"> まったくいたくない</label><label><input type="radio" name="P4" value="1"> すこしいたい</label><label><input type="radio" name="P4" value="2"> あるていどいたい</label><label><input type="radio" name="P4" value="3"> すごくいたい</label><label><input type="radio" name="P4" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P5. 平らな場所を歩く時</th><td><label><input type="radio" name="P5" value="0"> まったくいたくない</label><label><input type="radio" name="P5" value="1"> すこしいたい</label><label><input type="radio" name="P5" value="2"> あるていどいたい</label><label><input type="radio" name="P5" value="3"> すごくいたい</label><label><input type="radio" name="P5" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P6. 階段を上り下りする時</th><td><label><input type="radio" name="P6" value="0"> まったくいたくない</label><label><input type="radio" name="P6" value="1"> すこしいたい</label><label><input type="radio" name="P6" value="2"> あるていどいたい</label><label><input type="radio" name="P6" value="3"> すごくいたい</label><label><input type="radio" name="P6" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P7. 夜、寝ている時</th><td><label><input type="radio" name="P7" value="0"> まったくいたくない</label><label><input type="radio" name="P7" value="1"> すこしいたい</label><label><input type="radio" name="P7" value="2"> あるていどいたい</label><label><input type="radio" name="P7" value="3"> すごくいたい</label><label><input type="radio" name="P7" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P8. 座っている時や、横になっている時</th><td><label><input type="radio" name="P8" value="0"> まったくいたくない</label><label><input type="radio" name="P8" value="1"> すこしいたい</label><label><input type="radio" name="P8" value="2"> あるていどいたい</label><label><input type="radio" name="P8" value="3"> すごくいたい</label><label><input type="radio" name="P8" value="4"> ものすごくいたい</label></td></tr>
+            <tr><th>P9. まっすぐ立っている時</th><td><label><input type="radio" name="P9" value="0"> まったくいたくない</label><label><input type="radio" name="P9" value="1"> すこしいたい</label><label><input type="radio" name="P9" value="2"> あるていどいたい</label><label><input type="radio" name="P9" value="3"> すごくいたい</label><label><input type="radio" name="P9" value="4"> ものすごくいたい</label></td></tr>
+        </table>
+
+        <!-- 日常生活 -->
+        <h2>【日常生活】</h2>
+        <table><tbody id="adl-table-body"></tbody></table>
+
+        <!-- スポーツ -->
+        <h2>【スポーツおよびレクリエーション活動】</h2>
+        <table><tbody id="sport-table-body"></tbody></table>
+
+        <!-- QOL -->
+        <h2>【生活の質】</h2>
+        <table><tbody id="qol-table-body"></tbody></table>
+
+        <div class="btn-container">
+            <!-- 送信ボタン（クリック時に計算を実行してから送信） -->
+            <button type="submit" class="submit-btn" onclick="calculateAllScores()">送 信</button>
+        </div>
+    </form>
+
+    <script>
+        const adlQuestions = [
+            {id: "A1", text: "A1. 階段を下りる時"}, {id: "A2", text: "A2. 階段を上る時"}, {id: "A3", text: "A3. 座った状態から立ち上がる時"}, {id: "A4", text: "A4. 立っている時"}, {id: "A5", text: "A5. 身をかがめて、床に落ちたものを拾う時"}, {id: "A6", text: "A6. 平らな場所を歩く時"}, {id: "A7", text: "A7. 車の乗り降り"}, {id: "A8", text: "A8. 買い物に行く時"}, {id: "A9", text: "A9. 靴下やストッキングをはく時"}, {id: "A10", text: "A10. ベッドから起き上がる時"}, {id: "A11", text: "A11. 靴下やストッキングを脱ぐ時"}, {id: "A12", text: "A12. ベッドに横たわっている時"}, {id: "A13", text: "A13. 浴槽に入る/浴槽から出る時"}, {id: "A14", text: "A14. イスに座っている時"}, {id: "A15", text: "A15. 洋式トイレを使う時"}, {id: "A16", text: "A16. 大変な家事を行う時"}, {id: "A17", text: "A17. 簡単な家事を行う時"}
+        ];
+        const sportQuestions = [
+            {id: "SP1", text: "SP1. しゃがむ時"}, {id: "SP2", text: "SP2. 走る時"}, {id: "SP3", text: "SP3. ジャンプする時"}, {id: "SP4", text: "SP4. 悪い方の膝をひねったり回したり"}, {id: "SP5", text: "SP5. ひざまずく時"}
+        ];
+        const qolQuestions = [
+            {id: "Q1", text: "Q1. 膝の問題の自覚頻度", opts: ["まったくない", "月に１，２回", "週に１，２回", "日に１，２回", "いつも"]}, {id: "Q2", text: "Q2. 生活様式を変えたか", opts: ["まったく変えていない", "すこし変えた", "ある程度変えた", "かなり変えた", "完全に変えた"]}, {id: "Q3", text: "Q3. 膝に自信を持てない", opts: ["まったく困っていない", "すこし困っている", "ある程度困っている", "かなり困っている", "非常に困っている"]}, {id: "Q4", text: "Q4. 膝の困難", opts: ["まったくない", "すこし困難", "ある程度困難", "かなり困難", "非常に困難"]}
+        ];
+        const commonOpts = ["全く不自由を感じない", "すこし困難である", "ある程度困難である", "とても困難である", "ほとんどできない"];
+
+        function generateRows(questions, containerId, opts) {
+            const container = document.getElementById(containerId);
+            questions.forEach(q => {
+                const tr = document.createElement("tr");
+                const options = q.opts || opts;
+                let tds = `<th>${q.text}</th><td>`;
+                options.forEach((opt, idx) => {
+                    tds += `<label><input type="radio" name="${q.id}" value="${idx}"> ${opt}</label>`;
+                });
+                tds += `</td>`;
+                tr.innerHTML = tds;
+                container.appendChild(tr);
+            });
+        }
+
+        window.onload = function() {
+            generateRows(adlQuestions, "adl-table-body", commonOpts);
+            generateRows(sportQuestions, "sport-table-body", commonOpts);
+            generateRows(qolQuestions, "qol-table-body", null);
+            document.getElementById("entry_date").valueAsDate = new Date();
+        };
+
+        function calculateAllScores() {
+            const subscales = {
+                symptoms: ["S1", "S2", "S3", "S4", "S5", "S6", "S7"],
+                pain: ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"],
+                adl: adlQuestions.map(q => q.id),
+                sport: sportQuestions.map(q => q.id),
+                qol: qolQuestions.map(q => q.id)
+            };
+            
+            // 計算して隠しフィールドにセット
+            setScore("input_symptoms", subscales.symptoms);
+            setScore("input_pain", subscales.pain);
+            setScore("input_adl", subscales.adl);
+            setScore("input_sport", subscales.sport);
+            setScore("input_qol", subscales.qol);
+        }
+
+        function setScore(inputId, itemIds) {
+            let sum = 0, count = 0;
+            itemIds.forEach(id => {
+                const radios = document.getElementsByName(id);
+                for (let radio of radios) { if (radio.checked) { sum += parseInt(radio.value); count++; break; } }
+            });
+            
+            const input = document.getElementById(inputId);
+            if (count < itemIds.length * 0.5) {
+                input.value = "回答不足";
+            } else {
+                const mean = sum / count;
+                const score = 100 - (mean * 100 / 4);
+                input.value = Math.round(score * 10) / 10;
+            }
+        }
+    </script>
+</body>
+</html>
